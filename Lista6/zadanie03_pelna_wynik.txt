@@ -1,0 +1,4 @@
+Długość klucza: 1024 bitów
+Odzyskana wiadomość: b'Daniel Bleichenbacher, Chosen Ciphertext Attacs Against Protocols Based on the RSA Encryption Standard PKCS#1, 1998'
+Liczba zapytań do wyroczni: 149076
+Czas ataku: 402.553 s
