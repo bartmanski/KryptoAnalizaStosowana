@@ -8,6 +8,8 @@ if (-not (Get-Command openssl -ErrorAction SilentlyContinue)) {
     throw "OpenSSL nie jest dostępne w PATH."
 }
 
+New-Item -ItemType File -Path .rnd -Force | Out-Null
+
 $passphrase = Read-Host "Podaj haslo ochronne klucza prywatnego CA" -AsSecureString
 $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($passphrase)
 $plainPassphrase = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
@@ -38,3 +40,6 @@ Remove-Item Env:CA_PASSPHRASE -ErrorAction SilentlyContinue
 
 openssl verify -CAfile CN_CA.crt uk.crt
 openssl x509 -in uk.crt -noout -subject -issuer -dates -ext subjectAltName
+openssl pkey -in CN_CA.key -passin env:CA_PASSPHRASE -check -noout
+openssl pkey -in uk.key -check -noout
+openssl req -verify -text -noout -in uk.csr

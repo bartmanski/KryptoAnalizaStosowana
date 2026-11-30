@@ -20,6 +20,22 @@ py -m pip install flask
 .\setup.ps1
 ```
 
+Pełny automatyczny przebieg składa się z pięciu kroków:
+
+1. `openssl genpkey` tworzy zaszyfrowany klucz CA;
+2. `openssl req -x509` tworzy `CN_CA.crt`;
+3. `openssl genpkey` tworzy 4096-bitowy klucz serwera;
+4. `openssl req -new -config server.conf` tworzy `uk.csr`;
+5. `openssl x509 -req -extfile server.ext` podpisuje certyfikat.
+
+Po generacji można uruchomić:
+
+```powershell
+.\configure_windows.ps1
+.\start_server.ps1
+.\test_windows.ps1
+```
+
 `setup.ps1` tworzy `CN_CA.key`, `CN_CA.crt`, `uk.key`, `uk.csr` i `uk.crt`.
 Klucz CA jest chroniony AES-256 i prosi o hasło. Klucz serwera ma 4096 bitów.
 

@@ -42,7 +42,9 @@ rozszerzenia CA:
 - `distinguished_name = dn` wskazuje dane podmiotu;
 - `utf8 = yes` interpretuje tekst jako UTF-8;
 - `prompt = no` wyłącza pytania interaktywne;
-- `C`, `ST`, `L`, `O`, `OU`, `CN`, `emailAddress` tworzą dane notariusza;
+- `countryName`, `stateOrProvinceName`, `localityName`,
+  `organizationName`, `organizationalUnitName`, `commonName`,
+  `emailAddress` tworzą dane notariusza;
 - `basicConstraints = critical,CA:true` określa rolę CA;
 - `keyUsage = critical,keyCertSign,cRLSign` ogranicza klucz do podpisów CA.
 
@@ -60,6 +62,14 @@ Wymagania są realizowane przez:
 ```powershell
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out uk.key
 openssl req -new -config server.conf -key uk.key -out uk.csr
+```
+
+Kontrola wygenerowanego CSR:
+
+```powershell
+openssl req -verify -text -noout -in uk.csr
+openssl pkey -in uk.key -check -noout
+openssl pkey -in CN_CA.key -passin env:CA_PASSPHRASE -check -noout
 ```
 
 Konfiguracja [server.conf](zadanie01/server.conf) zawiera:
@@ -142,3 +152,27 @@ Druga komenda dodaje CA do magazynu komputera i wymaga Administratora.
 W programach korzystających bezpośrednio z Windows API certyfikaty stają się
 widoczne globalnie. Chrome używa magazynu Windows i po ponownym uruchomieniu
 powinien wyświetlić łańcuch `CN_CA.crt -> www.crypto.example`.
+
+## Weryfikacja bez globalnego zaufania
+
+Przed importem certyfikatu globalnego polecenia powinny nadal zwracać błąd
+nieznanego CA:
+
+```powershell
+curl.exe https://www.crypto.example/
+wget.exe https://www.crypto.example/
+```
+
+Certyfikat można przekazać pojedynczemu poleceniu bez instalacji globalnej:
+
+```powershell
+wget.exe --ca-certificate="$PWD\CN_CA.crt" https://www.crypto.example/
+curl.exe --cacert "$PWD\CN_CA.crt" https://www.crypto.example/
+```
+
+W wget można również utrzymać ustawienie lokalnie dla bieżącego użytkownika
+w `$env:USERPROFILE\wgetrc`:
+
+```text
+ca_certificate = C:/pełna/ścieżka/do/Lista8/zadanie01/CN_CA.crt
+```
